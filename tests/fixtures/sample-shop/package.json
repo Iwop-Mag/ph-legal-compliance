@@ -1,0 +1,8 @@
+{
+  "name": "sample-shop",
+  "private": true,
+  "dependencies": {
+    "nodemailer": "6.9.14",
+    "react": "18.3.1"
+  }
+}

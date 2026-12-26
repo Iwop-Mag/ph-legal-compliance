@@ -1,0 +1,2 @@
+body { font-family: system-ui, sans-serif; color: #1a1a1a; background: #ffffff; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; }

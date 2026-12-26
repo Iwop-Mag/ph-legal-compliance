@@ -1,0 +1,4 @@
+body { font-family: 'Poppins', sans-serif; color: #222222; background: #ffffff; }
+.hint { color: #999999; background: #ffffff; }
+.buy { color: #ffffff; background: #1b5e20; padding: 12px; }
+a:focus, button:focus { outline: none; }

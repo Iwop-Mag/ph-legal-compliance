@@ -1,0 +1,15 @@
+# Node
+node_modules/
+
+# Reports made while testing the skill on real projects
+/LEGAL-ISSUES.md
+
+# Secrets
+.env
+.env.*
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

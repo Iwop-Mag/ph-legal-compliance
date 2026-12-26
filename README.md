@@ -1,0 +1,145 @@
+# PH Legal Compliance
+
+**Finds the gap between what your site says and what its code does, before a customer or the NPC does.**
+
+[![Tests](https://github.com/Iwop-Mag/ph-legal-compliance/actions/workflows/test.yml/badge.svg)](https://github.com/Iwop-Mag/ph-legal-compliance/actions/workflows/test.yml)
+[![Laws checked](https://img.shields.io/badge/laws%20checked-26%20Dec%202026-1e5bb8)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-17202b)](LICENSE)
+
+![A visit to the sample shop, before and after. On opening the page, six other servers are contacted before and two after. After pressing Reject and reloading, the same six and the same two. While typing a password, every key is sent before and nothing after.](examples/before-after.png)
+
+An open-source skill for Claude Code and other AI coding tools. It reads your repository against Philippine law, fixes what is safe to fix, and writes `LEGAL-ISSUES.md`: what stops the release, why, and the exact change to make. When people abroad use your product, it adds the EU, US and UK rules that reach you.
+
+## Install
+
+```bash
+# macOS and Linux
+git clone https://github.com/Iwop-Mag/ph-legal-compliance ~/.claude/skills/ph-legal-compliance
+```
+
+```powershell
+# Windows PowerShell
+git clone https://github.com/Iwop-Mag/ph-legal-compliance "$HOME\.claude\skills\ph-legal-compliance"
+```
+
+Other tools that read the [Agent Skills format](https://agentskills.io) can use it too. Clone it into their skills folder.
+
+Then open a project and ask in your own words:
+
+> Is this ready to deploy? Check the legal side.
+>
+> Audit this shop, but report only.
+>
+> Puwede na ba itong i-launch? Pa-check ng privacy at terms.
+>
+> A client asked me to build this. What do we need in writing?
+
+## It follows your visitor
+
+Most checklists start with documents. This one starts with a person opening your site, and asks what is true at each step.
+
+| Stage | The question | Typical find |
+| --- | --- | --- |
+| **1. Arrive** | Who else learns that I am here? | A Google Fonts link sends every IP address away |
+| **2. Join** | Why do you need this about me? | Civil status is saved, and nothing ever reads it |
+| **3. Use** | Is this true, and can everyone use it? | Reviews by "John Doe" in a JSX file |
+| **4. Pay** | Is the first price the last price? | ₱25 is added at checkout |
+| **5. Hear from you** | Did I agree to this email? | The opt-in box is there, and no code reads it |
+| **6. Leave** | Is going as easy as coming? | No way to delete an account |
+| **7. Small print** | Does this text fit the Philippines? | A jury waiver, in a country without juries |
+| **8. Backstage** | Could you prove it to the NPC? | No end date for any data |
+
+## What you get
+
+Every issue has the same shape, so you can act on it without asking anything back. This one is from the [sample report](examples/coffee-shop.md):
+
+> ### LI-005 · ₱25 appears at the last step
+>
+> `PAY-01` · Traced · `src/Checkout.jsx:12` · Needs your yes
+>
+> **What happens:** The product costs ₱350. At checkout it costs ₱375, and nothing on the page explains the difference.
+>
+> **Why it counts:** Goods may not be sold above the price shown (Consumer Act Art. 81). The size does not matter: two British driving schools were fined £4.2 million in 2026 over a £3 booking fee.
+>
+> ```diff
+> - <p>Total: {price + convenienceFee}</p>
+> + <p>Total: ₱{price}, all fees included</p>
+> ```
+>
+> **If it has to wait:** Set `convenienceFee` to 0 until the prices are updated.
+>
+> **Proof it is fixed:** The first price a buyer sees equals the amount charged.
+
+Full examples: [a shop with 19 issues](examples/coffee-shop.md), [the same shop after the safe fixes](examples/coffee-shop-after.md), and [a site that passes](examples/notes-site.md).
+
+## Checks with consequences
+
+The checks are tied to cases where somebody paid for the same mistake.
+
+| The mistake | What happened |
+| --- | --- |
+| "Reject" did not work, and nobody had tested it | Healthline, $1.55 million, 2025 |
+| Too much sensitive data, and consent that was not free | World App, ordered by the NPC to stop in the Philippines, 2025 |
+| A small fee left out of the first price | AA Driving School and BSM, £4.2 million, 2026 |
+| Passwords kept as MD5 | EDF, €600,000, 2022, among other failings |
+| Marketing email without a way out | Experian, $650,000, 2023 |
+
+Every source, and more cases: [`references/cases.md`](references/cases.md).
+
+## What it knows
+
+74 checks, and more than 100 laws, rules and standards.
+
+| File | Inside |
+| --- | --- |
+| [Philippine laws](references/laws-philippines.md) | Data Privacy Act and NPC issuances, Internet Transactions Act, Cybercrime Prevention Act, E-Commerce Act, Consumer Act, Anti-OSAEC Act, AFASA, VAT on digital services, accessibility |
+| [Contracts in the Philippines](references/contracts-philippines.md) | Terms copied from the US that do not work here, liability limits, who owns commissioned code, non-competes, NDAs, software licences, unpaid clients |
+| [EU laws](references/laws-eu.md) | GDPR, ePrivacy, Accessibility Act, Digital Services Act, AI Act, the withdrawal function of 2026 |
+| [Global laws](references/laws-global.md) | COPPA, CCPA, UK GDPR, 13 more countries, app stores, WCAG, PCI DSS |
+| [Wording](references/wording.md) | Banner, consent, refund, deletion and contract text to paste, partly in Filipino |
+| [Fixes](references/fixes.md) | Self-hosted fonts, consent gate, unsubscribe, age check and more, by framework |
+
+## How far you can trust it
+
+- **Findings carry a grade.** *Observed* means it was run and seen. *Traced* means the whole path was read. *Suspected* means a pattern matched, and that alone never stops a release.
+- **It is tested on its own examples.** The banner and the before-and-after figure were checked in Chrome. The scanner was also run on larger open-source projects to reduce false alarms.
+- **It is not legal advice, and not a certificate.** It can show a problem. It cannot prove that none is left. Ask a lawyer about anything important.
+- **It sees code only.** Contracts, dashboards and daily practice are invisible to it.
+- **Laws move.** Changes from 2025 and 2026 were confirmed online on 26 December 2026. Section numbers in older laws were not each compared with the official text. Every law file ends with a watch list.
+- **`LEGAL-ISSUES.md` lists open weaknesses.** In a public repository, consider keeping it out of Git until they are closed.
+
+## Tech stack
+
+| Layer | Tool and pinned version |
+| --- | --- |
+| Skill format | Agent Skills, `SKILL.md` |
+| Runtime | Node.js 22.24.0, also tested on 18.20.8. Needed only for the scanner |
+| Dependencies | None |
+| Scripts | JavaScript modules (`.mjs`), no build step |
+| Accessibility target | WCAG 2.2 level AA |
+| Tests | `node:test`, part of Node.js 22.24.0 |
+| CI | GitHub Actions on `ubuntu-24.04`, `actions/checkout` 7.0.1, `actions/setup-node` 7.2.0 |
+
+You can run the scanner on its own. It reads files, uses no network and hides secrets.
+
+```bash
+node scripts/scan.mjs /path/to/project
+node scripts/scan.mjs --contrast "#767676" "#ffffff"
+```
+
+## Help improve it
+
+The most useful contribution is a correction to a law. Give the law, the section and a link to an official source, and update the "Last checked" date. Lawyers and law students are especially welcome.
+
+```bash
+node --test tests/*.test.mjs    # must pass
+node tests/check-links.mjs      # lists links that no longer open
+```
+
+[Open an issue](https://github.com/Iwop-Mag/ph-legal-compliance/issues) if it missed something or raised a false alarm.
+
+## Credits
+
+Inspired by the depth of [claude-legal-skill](https://github.com/evolsb/claude-legal-skill), which reviews contracts under mostly US practice. The text, checks and code here were written separately, for the Philippines and for codebases. Font packages come from [Fontsource](https://fontsource.org/).
+
+[MIT License](LICENSE)
