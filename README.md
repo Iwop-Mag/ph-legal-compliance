@@ -1,5 +1,8 @@
 # PH Legal Compliance
 
+### Disclaimer
+**This is not legal advice.** No lawyer has reviewed this skill yet. It is based on publicly available laws and may contain mistakes or be out of date. It can point out possible problems, but it cannot confirm that your project is lawful. Ask a qualified lawyer before relying on it. Use it at your own risk.
+
 **Finds the gap between what your site says and what its code does, before a customer or the NPC does.**
 
 [![Tests](https://github.com/Iwop-Mag/ph-legal-compliance/actions/workflows/test.yml/badge.svg)](https://github.com/Iwop-Mag/ph-legal-compliance/actions/workflows/test.yml)
