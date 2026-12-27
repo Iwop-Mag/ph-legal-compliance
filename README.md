@@ -5,6 +5,7 @@
 
 **Finds the gap between what your site says and what its code does, before a customer or the NPC does.**
 
+[![skills.sh](https://skills.sh/b/Iwop-Mag/ph-legal-compliance)](https://skills.sh/Iwop-Mag/ph-legal-compliance)
 [![Tests](https://github.com/Iwop-Mag/ph-legal-compliance/actions/workflows/test.yml/badge.svg)](https://github.com/Iwop-Mag/ph-legal-compliance/actions/workflows/test.yml)
 [![Laws checked](https://img.shields.io/badge/laws%20checked-26%20Dec%202026-1e5bb8)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-17202b)](LICENSE)
