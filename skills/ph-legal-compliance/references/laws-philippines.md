@@ -2,7 +2,7 @@
 
 Load this file when the operator, the users or the sales are in the Philippines. The Data Privacy Act and the Internet Transactions Act can both reach operators abroad who serve people in the Philippines.
 
-**Last checked:** 26 December 2026. Recent changes were confirmed online. Older section numbers were not each compared with the official text, so open the source before quoting one.
+**Last checked:** 26 December 2026. Recent changes were confirmed online. Older section numbers were not each compared with the official text, so when a finding depends on one, say that it was not confirmed and link the source.
 
 ## Contents
 

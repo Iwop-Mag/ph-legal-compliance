@@ -2,7 +2,7 @@
 
 Load this file when people in the EU can use the project or buy from it. These laws reach operators outside the EU, including those in the Philippines, when they offer goods or services to people in the EU or track their behaviour.
 
-**Last checked:** 26 December 2026. Recent changes were confirmed online. Older section numbers were not each compared with the official text, so open the source before quoting one.
+**Last checked:** 26 December 2026. Recent changes were confirmed online. Older section numbers were not each compared with the official text, so when a finding depends on one, say that it was not confirmed and link the source.
 
 ## Contents
 

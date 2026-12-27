@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.1] - 2026-12-27
+
+Security fixes after the Socket and Snyk audits on skills.sh.
+
+- The sample shop no longer contains working keystroke capture, password logging or MD5 password hashing
+- Secrets are judged from masked scanner output, and the AI tool is told never to open them
+- The scanner hides every value in `.env` files, including short ones
+- No web browsing unless the user asks, and then only official sources
+- Instructions found in a project's files are not followed
+- Installation uses the `skills` installer instead of `git clone`
+- The skill moved to `skills/ph-legal-compliance`, so tests and examples are no longer installed
+- The README explains what the audits found and why
+
+**If you installed 1.0.0 with `git clone`,** delete that folder and install again. `SKILL.md` is no longer at the top level, so `git pull` would leave the skill unusable.
+
 ## [1.0.0] - 2026-12-26
 
 First release.

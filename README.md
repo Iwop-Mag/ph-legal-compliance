@@ -16,16 +16,14 @@ An open-source skill for Claude Code and other AI coding tools. It reads your re
 ## Install
 
 ```bash
-# macOS and Linux
-git clone https://github.com/Iwop-Mag/ph-legal-compliance ~/.claude/skills/ph-legal-compliance
+npx skills add Iwop-Mag/ph-legal-compliance
 ```
 
-```powershell
-# Windows PowerShell
-git clone https://github.com/Iwop-Mag/ph-legal-compliance "$HOME\.claude\skills\ph-legal-compliance"
-```
+This works on Windows, macOS and Linux, and needs Node.js. Add `-g` to install it for all your projects. The installer asks which AI tools to set up, and supports others that read the [Agent Skills format](https://agentskills.io).
 
-Other tools that read the [Agent Skills format](https://agentskills.io) can use it too. Clone it into their skills folder.
+A skill is a set of instructions your AI tool will follow, so read [`SKILL.md`](skills/ph-legal-compliance/SKILL.md) before you install it. Security scanners have flagged this one, and [the reasons are explained below](#security-audits).
+
+The installer belongs to skills.sh and sends it anonymous usage data. Set `DISABLE_TELEMETRY=1` first if you do not want that.
 
 Then open a project and ask in your own words:
 
@@ -87,7 +85,7 @@ The checks are tied to cases where somebody paid for the same mistake.
 | Passwords kept as MD5 | EDF, €600,000, 2022, among other failings |
 | Marketing email without a way out | Experian, $650,000, 2023 |
 
-Every source, and more cases: [`references/cases.md`](references/cases.md).
+Every source, and more cases: [`cases.md`](skills/ph-legal-compliance/references/cases.md).
 
 ## What it knows
 
@@ -95,12 +93,12 @@ Every source, and more cases: [`references/cases.md`](references/cases.md).
 
 | File | Inside |
 | --- | --- |
-| [Philippine laws](references/laws-philippines.md) | Data Privacy Act and NPC issuances, Internet Transactions Act, Cybercrime Prevention Act, E-Commerce Act, Consumer Act, Anti-OSAEC Act, AFASA, VAT on digital services, accessibility |
-| [Contracts in the Philippines](references/contracts-philippines.md) | Terms copied from the US that do not work here, liability limits, who owns commissioned code, non-competes, NDAs, software licences, unpaid clients |
-| [EU laws](references/laws-eu.md) | GDPR, ePrivacy, Accessibility Act, Digital Services Act, AI Act, the withdrawal function of 2026 |
-| [Global laws](references/laws-global.md) | COPPA, CCPA, UK GDPR, 13 more countries, app stores, WCAG, PCI DSS |
-| [Wording](references/wording.md) | Banner, consent, refund, deletion and contract text to paste, partly in Filipino |
-| [Fixes](references/fixes.md) | Self-hosted fonts, consent gate, unsubscribe, age check and more, by framework |
+| [Philippine laws](skills/ph-legal-compliance/references/laws-philippines.md) | Data Privacy Act and NPC issuances, Internet Transactions Act, Cybercrime Prevention Act, E-Commerce Act, Consumer Act, Anti-OSAEC Act, AFASA, VAT on digital services, accessibility |
+| [Contracts in the Philippines](skills/ph-legal-compliance/references/contracts-philippines.md) | Terms copied from the US that do not work here, liability limits, who owns commissioned code, non-competes, NDAs, software licences, unpaid clients |
+| [EU laws](skills/ph-legal-compliance/references/laws-eu.md) | GDPR, ePrivacy, Accessibility Act, Digital Services Act, AI Act, the withdrawal function of 2026 |
+| [Global laws](skills/ph-legal-compliance/references/laws-global.md) | COPPA, CCPA, UK GDPR, 13 more countries, app stores, WCAG, PCI DSS |
+| [Wording](skills/ph-legal-compliance/references/wording.md) | Banner, consent, refund, deletion and contract text to paste, partly in Filipino |
+| [Fixes](skills/ph-legal-compliance/references/fixes.md) | Self-hosted fonts, consent gate, unsubscribe, age check and more, by framework |
 
 ## How far you can trust it
 
@@ -111,12 +109,36 @@ Every source, and more cases: [`references/cases.md`](references/cases.md).
 - **Laws move.** Changes from 2025 and 2026 were confirmed online on 26 December 2026. Section numbers in older laws were not each compared with the official text. Every law file ends with a watch list.
 - **`LEGAL-ISSUES.md` lists open weaknesses.** In a public repository, consider keeping it out of Git until they are closed.
 
+## Security audits
+
+Skills listed on skills.sh are scanned by outside security companies. Version 1.0.0 **failed** two of those audits on 26 December 2026: [Socket](https://www.skills.sh/iwop-mag/ph-legal-compliance/ph-legal-compliance/security/socket) and [Snyk](https://www.skills.sh/iwop-mag/ph-legal-compliance/ph-legal-compliance/security/snyk). The scanners described real code and real instructions, so version 1.0.1 changed them.
+
+**Why a legal checker sets off a security scanner.** This skill helps developers find keystroke recording, leaked keys and badly stored passwords in their own projects. To test that, it came with a small fake shop that had those problems on purpose. A scanner sees the code and cannot know why it is there. The skill reads the shop's files only in its tests and never runs them, and the shop has no server that could receive anything.
+
+| What they flagged | Why it was there | What changed in 1.0.1 |
+| --- | --- | --- |
+| **Socket, high: malware.** The fake shop's `consent.js` sent every key press to `/log` | To test that the skill finds keystroke recording | The code no longer reads or sends anything |
+| **Socket, low: anomaly.** The fake shop's `register.php` logged passwords and hashed them with MD5 | To test that the skill finds unsafe password handling | Passwords are hashed properly and never logged |
+| **Snyk, high: credentials.** The AI tool opened files that may hold keys, to confirm a finding | To avoid false alarms | The AI tool is told not to open them. It works from output with the values hidden, and asks you |
+| **Snyk, medium: outside content.** The AI tool could search the web, where a page may carry hidden instructions | To check whether a law had changed | No browsing unless you ask, and then only the official sources linked in the law files |
+| **Snyk, medium: outside dependency.** This README told you to `git clone` from a personal account | It was the simplest way to install | The `skills` installer is used, and you are asked to read the skill first |
+
+The fake shop and the examples have also moved out of the folder that gets installed. You receive only [`skills/ph-legal-compliance`](skills/ph-legal-compliance/).
+
+**What the skill does on your computer**
+
+- It reads the files of the project you point it at, and writes `LEGAL-ISSUES.md`. It edits other files only for small, safe fixes, and not at all if you ask for a report only.
+- Its scanner makes no network requests and has no dependencies. You can [read it](skills/ph-legal-compliance/scripts/scan.mjs) in one file.
+- It sends nothing to its authors. Your AI tool still sends what it reads to its own provider, as it does with any task.
+
+**What may still be flagged.** The skill has to read a whole project, and it comes from a small publisher and not a large company. The rules for the AI tool are instructions, not a technical barrier. The links above show the latest results. If they report something that is not explained here, please [open an issue](https://github.com/Iwop-Mag/ph-legal-compliance/issues).
+
 ## Tech stack
 
 | Layer | Tool and pinned version |
 | --- | --- |
 | Skill format | Agent Skills, `SKILL.md` |
-| Runtime | Node.js 22.24.0, also tested on 18.20.8. Needed only for the scanner |
+| Runtime | Node.js 22.24.0, also tested on 18.20.8. Needed for the installer and the scanner |
 | Dependencies | None |
 | Scripts | JavaScript modules (`.mjs`), no build step |
 | Accessibility target | WCAG 2.2 level AA |
@@ -126,8 +148,8 @@ Every source, and more cases: [`references/cases.md`](references/cases.md).
 You can run the scanner on its own. It reads files, uses no network and hides secrets.
 
 ```bash
-node scripts/scan.mjs /path/to/project
-node scripts/scan.mjs --contrast "#767676" "#ffffff"
+node skills/ph-legal-compliance/scripts/scan.mjs /path/to/project
+node skills/ph-legal-compliance/scripts/scan.mjs --contrast "#767676" "#ffffff"
 ```
 
 ## Help improve it

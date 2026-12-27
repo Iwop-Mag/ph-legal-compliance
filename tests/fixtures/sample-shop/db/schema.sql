@@ -4,6 +4,6 @@ CREATE TABLE users (
   email VARCHAR(190),
   birthdate DATE,
   civil_status VARCHAR(20),
-  password CHAR(32),
+  password VARCHAR(255),
   ip VARCHAR(45)
 );

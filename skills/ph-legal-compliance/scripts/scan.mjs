@@ -8,6 +8,7 @@
 //   node scan.mjs --contrast "#767676" "#fff"  Contrast ratio of two colours
 //
 // A lead is not a finding. Open the file and confirm it first.
+// Exception: do not open SEC-01 leads. Their values are hidden here on purpose.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -317,6 +318,7 @@ export function scan(root) {
     if (!quiet && MARKUP.includes(ext)) extra.push(...tagLeads(text));
     if (!quiet && (STYLE.includes(ext) || ['html', 'htm', 'php', 'vue', 'svelte', 'astro'].includes(ext))) extra.push(...styleLeads(text));
     for (const lead of extra) push(lead.check, lead.title, lineAt(lead.index), lead.note);
+    if (ext === 'env') for (const lead of leads.slice(firstLead)) lead.text = lead.text.replace(/=.*/, '=[hidden]');
     for (const lead of leads.slice(firstLead)) lead.text = shorten(secretLines.has(lead.line - 1) ? hideSecrets(lead.text) : lead.text);
 
     const isCode = CODE.includes(ext) || DATA.includes(ext) || PROSE.includes(ext) || /(^|\/)(package|composer|app)\.json$|pubspec\.yaml$/.test(rel);
@@ -370,6 +372,7 @@ function toMarkdown(result, showAll) {
   const code = (s) => `\`${s.replaceAll('`', "'")}\``;
   out.push('# Scan leads', '', `Read ${result.filesRead} files in ${code(result.root)}.`, '');
   out.push('**These are leads, not findings.** Open each one and confirm it before it goes in the report.', '');
+  out.push('**Do not open SEC-01 leads.** Values are hidden on purpose. Judge them by name and location, and ask the developer.', '');
 
   out.push('## Project profile', '', '| Feature | First sign of it |', '| --- | --- |');
   for (const p of result.profile) out.push(`| ${p.feature} | ${p.evidence ? code(p.evidence) : 'Not seen'} |`);

@@ -4,7 +4,7 @@ Load this file when the repository holds terms of service, a licence, a client a
 
 **Most terms on Philippine sites were copied from American templates.** Parts of them do nothing here, and some parts work against the person who pasted them. This file replaces the American assumptions with Philippine rules.
 
-**Last checked:** 26 December 2026. Older section numbers were not each compared with the official text, so open the source before quoting one.
+**Last checked:** 26 December 2026. Older section numbers were not each compared with the official text, so when a finding depends on one, say that it was not confirmed and link the source.
 
 ## Contents
 

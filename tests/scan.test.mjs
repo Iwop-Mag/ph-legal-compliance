@@ -5,9 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { contrast, scan } from '../scripts/scan.mjs';
+import { contrast, scan } from '../skills/ph-legal-compliance/scripts/scan.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const skill = 'skills/ph-legal-compliance';
 const fixture = (name) => path.join(root, 'tests', 'fixtures', name);
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
@@ -27,7 +28,7 @@ const checks = (name, text) => scanText(name, text).map((lead) => lead.check);
 test('finds every planted problem in the sample shop', () => {
   const result = scan(fixture('sample-shop'));
   const found = new Set(result.leads.map((lead) => lead.check));
-  for (const id of ['TRK-01', 'TRK-02', 'TRK-03', 'TRK-06', 'DAT-03', 'SEC-03', 'SEC-06', 'PAY-01', 'PAY-03',
+  for (const id of ['TRK-01', 'TRK-02', 'TRK-03', 'TRK-06', 'DAT-03', 'SEC-06', 'PAY-01', 'PAY-03',
     'CON-01', 'CON-02', 'CON-03', 'CON-04', 'ACC-01', 'ACC-02', 'ACC-03', 'ACC-04', 'ACC-05', 'ACC-06', 'ACC-08', 'CTR-02', 'CTR-07']) {
     assert.ok(found.has(id), `${id} was not found`);
   }
@@ -71,6 +72,17 @@ test('hides secrets in its output', () => {
   assert.ok(!lead.text.includes('a1b2c3d4'));
 });
 
+test('hides every value in an environment file', () => {
+  const leads = scanText('.env', 'DB_PASSWORD="abc12"\nAPI_KEY="short123"\nMAPS=https://maps.googleapis.com/?key=tiny1');
+  assert.ok(leads.length > 1);
+  for (const lead of leads) assert.doesNotMatch(lead.text, /abc12|short123|tiny1/);
+});
+
+test('finds weak password hashes', () => {
+  assert.deepEqual(checks('a.php', '<?php $hash = md5($value);'), ['SEC-03']);
+  assert.deepEqual(checks('a.php', '<?php $hash = password_hash($value, PASSWORD_DEFAULT);'), []);
+});
+
 test('ignores plain words in log messages', () => {
   assert.deepEqual(checks('a.php', "<?php error_log('New user registered');"), []);
   assert.deepEqual(checks('a.php', '<?php error_log(print_r($_POST, true));'), ['SEC-06']);
@@ -84,14 +96,14 @@ test('contrast matches the WCAG formula', () => {
 });
 
 test('command line works', () => {
-  const run = (...args) => execFileSync(process.execPath, [path.join(root, 'scripts', 'scan.mjs'), ...args], { encoding: 'utf8' });
+  const run = (...args) => execFileSync(process.execPath, [path.join(root, skill, 'scripts', 'scan.mjs'), ...args], { encoding: 'utf8' });
   assert.match(run(fixture('sample-shop')), /^# Scan leads/);
   assert.equal(JSON.parse(run(fixture('clean-site'), '--json')).filesRead, 4);
 });
 
 test('every check ID used anywhere is defined in checks.md', () => {
-  const defined = new Set([...read('references/checks.md').matchAll(/^\| \*\*([A-Z]{3}-\d{2})\*\*/gm)].map((m) => m[1]));
-  const files = ['SKILL.md', 'README.md', 'scripts/scan.mjs', ...['references', 'examples'].flatMap((dir) =>
+  const defined = new Set([...read(`${skill}/references/checks.md`).matchAll(/^\| \*\*([A-Z]{3}-\d{2})\*\*/gm)].map((m) => m[1]));
+  const files = [`${skill}/SKILL.md`, 'README.md', `${skill}/scripts/scan.mjs`, ...[`${skill}/references`, 'examples'].flatMap((dir) =>
     fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.md')).map((f) => `${dir}/${f}`))];
   for (const file of files) {
     for (const [id] of read(file).matchAll(/\b(TRK|DAT|SEC|DOC|AGE|PAY|CON|ACC|MSG|CTR)-\d{2}\b/g)) {
@@ -115,7 +127,20 @@ test('every local link in the Markdown files works', () => {
   }
 });
 
+test('the installed folder is complete and holds only the skill', () => {
+  const folder = path.join(root, skill);
+  assert.deepEqual(fs.readdirSync(folder).sort(), ['LICENSE', 'SKILL.md', 'assets', 'references', 'scripts']);
+  assert.equal(read(`${skill}/LICENSE`), read('LICENSE'));
+  const files = fs.readdirSync(folder, { recursive: true }).map(String).filter((f) => f.endsWith('.md'));
+  for (const file of files) {
+    for (const [, target] of read(path.join(skill, file)).matchAll(/\]\((?!https?:|mailto:|#)([^)\s]+)\)/g)) {
+      const full = path.join(folder, path.dirname(file), target.split('#')[0]);
+      assert.ok(!path.relative(folder, full).startsWith('..'), `${file} links to ${target}, which is not installed`);
+    }
+  }
+});
+
 test('the README states the real number of checks', () => {
-  const count = [...read('references/checks.md').matchAll(/^\| \*\*[A-Z]{3}-\d{2}\*\*/gm)].length;
+  const count = [...read(`${skill}/references/checks.md`).matchAll(/^\| \*\*[A-Z]{3}-\d{2}\*\*/gm)].length;
   assert.ok(read('README.md').includes(`${count} checks`), `checks.md has ${count} checks`);
 });

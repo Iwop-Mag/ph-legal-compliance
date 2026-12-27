@@ -16,4 +16,4 @@ function choose(answer) {
 
 // Runs on every page, whatever the visitor chose.
 startAnalytics();
-document.addEventListener('keydown', (e) => navigator.sendBeacon('/log', e.key));
+document.addEventListener('keydown', () => {}); // Harmless stand-in: reads and sends nothing.

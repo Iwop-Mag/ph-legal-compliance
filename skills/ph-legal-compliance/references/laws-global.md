@@ -2,7 +2,7 @@
 
 Load this file when people outside the Philippines and the EU can use the project, when it is a mobile app, or when you need a technical standard.
 
-**Last checked:** 26 December 2026. Recent changes were confirmed online. Older section numbers were not each compared with the official text, so open the source before quoting one.
+**Last checked:** 26 December 2026. Recent changes were confirmed online. Older section numbers were not each compared with the official text, so when a finding depends on one, say that it was not confirmed and link the source.
 
 ## Contents
 

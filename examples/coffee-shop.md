@@ -2,6 +2,8 @@
 
 A small Philippine shop with sign-up, checkout, analytics and a cookie banner. The code is in [`tests/fixtures/sample-shop`](../tests/fixtures/sample-shop). It was written for this example, so every problem in it is there on purpose.
 
+The report describes the original shop. In the published copy, the code behind LI-001 and LI-002 was made harmless, so that nobody runs or copies it by accident: typing is no longer sent, and passwords are no longer logged or hashed with MD5.
+
 > **Asked:** "Check this shop before I deploy. Report only, don't change my files."
 
 Everything below is the report.

@@ -88,7 +88,7 @@ Privacy laws require "appropriate" security, so weak security is a legal issue a
 | **SEC-05** | Safe cookies and headers | Session cookies use `Secure`, `HttpOnly` and `SameSite`, and basic security headers are set | OWASP ASVS |
 | **SEC-06** | Logs hold no personal data | No passwords, tokens, card data or full personal records in logs or error reports | DPA Sec. 11, GDPR Art. 5 |
 
-If a real secret is found, tell the developer right away: **revoke it first, then remove it**. Deleting the line does not help because Git keeps the history. Never print the value.
+If a real secret is found, tell the developer right away: **revoke it first, then remove it**. Deleting the line does not help because Git keeps the history. Never read or print the value: work from the scanner's masked output and let the developer check it.
 
 ---
 
