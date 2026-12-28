@@ -22,6 +22,9 @@ Load this file when the operator, the users or the sales are in the Philippines.
 | Law | Applies when | What the project must do | Checks |
 | --- | --- | --- | --- |
 | [**RA 10173**, Data Privacy Act of 2012 (DPA)](https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html) and its [IRR](https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/) | Any personal data is processed | Be open about it, collect only what is needed, have a legal basis, secure the data, respect user rights | `DAT` `TRK` `SEC` `DOC-01` |
+| [**DPA rules**, Sec. 34(b), right to object](https://www.officialgazette.gov.ph/images/uploads/20160825-IRR-RA-10173-data-privacy.pdf) | Anyone says no to direct marketing, by link, by reply or in person | Stop processing their data for it. A text reply of STOP is such an objection | `MSG-02` `MSG-05` `TRK-04` |
+| [**DPA**, Sec. 26 and 32](https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html) | Personal data reaches someone it should not | One to three years in prison and a fine from ₱500,000, through negligence (Sec. 26) or by disclosing without consent (Sec. 32). More for sensitive data | `SEC-07` |
+| [**NTC Memorandum Circular 03-03-2005**, as amended](https://region7.ntc.gov.ph/faqs/) | Telephone companies and content providers send promotional texts in bulk | Prior consent, and no messages between 9 PM and 7 AM. For other senders, treat it as the safe standard | `MSG-04` |
 | [**NPC Circular 2023-04**, Consent](https://privacy.gov.ph/wp-content/uploads/2024/05/2023-compendium-2.pdf) | Consent is the legal basis | Specific consent per purpose, a short notice at the moment of asking, withdrawal as easy as giving | `TRK-03` `TRK-05` `DOC-06` |
 | [**NPC Advisory 2023-01**, Deceptive Design Patterns](https://privacy.gov.ph/wp-content/uploads/2024/05/2023-compendium-2.pdf) | Any consent screen or banner | No pre-ticked boxes, hidden "No", or guilt wording. Consent obtained this way is not valid | `CON-03` `DOC-05` |
 | [**NPC Circular 2023-06**, Security of Personal Data](https://privacy.gov.ph/wp-content/uploads/2024/05/2023-compendium-2.pdf) | Any personal data is stored | Privacy impact assessment, access control, encryption, secure disposal | `SEC` `DAT-07` |
@@ -35,6 +38,7 @@ Load this file when the operator, the users or the sales are in the Philippines.
 **Facts that change what you report**
 
 - **Sensitive personal information** (Sec. 3(l)) includes age, marital status, race, ethnic origin, colour, religion, philosophy, politics, health, education, genetics, sexual life, court cases, and government-issued numbers and records.
+- **Faces and fingerprints** are not named in that list. They are still personal information when they identify someone, and the NPC stopped World App over iris scans in 2025. Ask for separate consent, and do not write that the Act lists them.
 - **Cookies:** the NPC has no cookie-only circular. The normal rules on consent apply to cookies that identify people.
 - **Penalties:** fines of up to 3% of annual gross income for grave infractions under NPC Circular 2022-01, capped at ₱5 million per act, plus prison terms and fines under the Act itself.
 
@@ -72,8 +76,8 @@ Not covered: sales between private persons, and online media content (Sec. 3). D
 | Law | Applies when | What the project must do | Checks |
 | --- | --- | --- | --- |
 | [**RA 10175**, Cybercrime Prevention Act of 2012](https://lawphil.net/statutes/repacts/ra2012/ra_10175_2012.html) | Every online project | No feature that enables illegal access, interception, identity theft, computer fraud or cyber-squatting. Service providers must keep certain traffic and subscriber data for law enforcement (Sec. 13) | `SEC-04` `TRK-06` `CON-08` |
-| [**RA 4200**, Anti-Wiretapping Law](https://lawphil.net/statutes/repacts/ra1965/ra_4200_1965.html) | Calls or private conversations are recorded | Record only when **all** parties agreed | `TRK-06` |
-| [**RA 9995**, Anti-Photo and Video Voyeurism Act](https://lawphil.net/statutes/repacts/ra2010/ra_9995_2010.html) | Users can upload images or video | Reporting and fast removal of intimate images shared without consent | `CON-08` |
+| [**RA 4200**, Anti-Wiretapping Law](https://lawphil.net/statutes/repacts/ra1965/ra_4200_1965.html) | Calls, meetings or private conversations are recorded or transcribed, also by an AI tool | Record only when **all** parties agreed. Passing on a transcript of a secret recording is also an offence. Taking part in the call is no excuse ([*Ramirez v. Court of Appeals*](https://lawphil.net/judjuris/juri1995/sep1995/gr_93833_1995.html), 1995). Whether silent consent is enough was not confirmed, so ask for a clear yes | `DAT-13` `DAT-12` `TRK-06` |
+| [**RA 9995**, Anti-Photo and Video Voyeurism Act](https://lawphil.net/statutes/repacts/ra2010/ra_9995_2010.html) | Users can upload images or video, or the project opens a camera | No capture of intimate images without consent. Reporting and fast removal of those that are shared | `CON-08` `DAT-12` |
 | [**RA 11313**, Safe Spaces Act](https://lawphil.net/statutes/repacts/ra2019/ra_11313_2019.html) | Users can message or comment | Tools to report and block online sexual harassment | `CON-08` |
 | [**RA 386**, Civil Code, Art. 26](https://lawphil.net/statutes/repacts/ra1949/ra_386_1949.html) | Real people are named, shown or described | Respect for dignity and privacy, and a way to ask for removal | `CON-06` |
 

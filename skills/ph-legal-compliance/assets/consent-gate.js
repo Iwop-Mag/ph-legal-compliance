@@ -1,4 +1,5 @@
 // Consent gate: nothing non-essential runs until the visitor says yes.
+// You may use this file in any project without keeping the MIT licence notice.
 //
 // 1. Show your banner when readConsent() returns null.
 // 2. Accept button:  saveConsent({ analytics: true })

@@ -13,6 +13,11 @@ Recipes for the changes this skill may make. Keep each change small, follow the 
 7. [Add data deletion and content removal](#7-add-data-deletion-and-content-removal)
 8. [Add the EU withdrawal function](#8-add-the-eu-withdrawal-function)
 9. [Common accessibility repairs](#9-common-accessibility-repairs)
+10. [Make STOP stop the texts](#10-make-stop-stop-the-texts)
+11. [Tame Meta Pixel](#11-tame-meta-pixel)
+12. [Ask before the camera, the microphone or a face scan](#12-ask-before-the-camera-the-microphone-or-a-face-scan)
+13. [Ask everyone before recording or AI notes](#13-ask-everyone-before-recording-or-ai-notes)
+14. [Keep passwords and emails private](#14-keep-passwords-and-emails-private)
 
 ---
 
@@ -220,7 +225,8 @@ Name this function in the terms and the refund policy.
 | `<div onclick>` | Change it to `<button type="button">` and keep the class |
 | `outline: none` | Remove it, or add `:focus-visible { outline: 3px solid ...; outline-offset: 2px; }` with at least 3:1 contrast |
 | Placeholder used as label | Add a real `<label for="...">` and keep the placeholder only as an example |
-| Icon-only button | `aria-label="Close"` on the button and `aria-hidden="true"` on the icon |
+| Icon-only button | `aria-label="Close menu"` on the button and `aria-hidden="true"` on the icon |
+| Button named "button", "icon" or "click here" | Say the action and the thing: "Remove Barako beans from cart", "Download invoice 1042". Keep the visible text inside the name |
 | Missing language | `<html lang="en">` or `lang="fil"`, matching the content |
 | Zoom blocked | Remove `maximum-scale` and `user-scalable=no` |
 | Motion | Wrap animations in `@media (prefers-reduced-motion: no-preference)` |
@@ -228,3 +234,97 @@ Name this function in the terms and the refund policy.
 | Low contrast | Darken the text colour in the theme file and test it with `scan.mjs --contrast` |
 
 Changing a brand colour affects the whole design. Change text and controls that fail, and report the brand colour itself for the developer to decide.
+
+---
+
+## 10. Make STOP stop the texts
+
+1. **Listen.** Give the SMS provider a webhook for incoming texts. Without one, replies go nowhere.
+2. **Understand.** Ignore capitals, spaces and full stops. Accept `stop`, `quit`, `end`, `revoke`, `opt out`, `cancel` and `unsubscribe`. For Filipino users also accept `tigil`, `hinto`, `itigil` and `ayaw`.
+3. **Store it by phone number**, with the date. A person can have two accounts or none.
+4. **Check it in the one function that sends**, right before sending. Not when the campaign is planned, because the queue may be hours old.
+
+```js
+async function sendMarketingText(phone, body) {
+  if (await smsOptOuts.has(normalise(phone))) return; // They said STOP. Nothing overrides this.
+  await sms.send({ to: phone, body });
+}
+```
+
+- An import, a new campaign or a second provider must not clear the entry. Only the person can, by opting in again.
+- One confirmation may follow, without marketing: "You will get no more offers from [name]."
+- A block at the provider often covers only one sender number, so keep your own list too.
+- Login codes and delivery notices are not marketing and may go on. Do not add offers to them.
+
+**Check:** reply STOP from a real phone, start every campaign, and look at the log. Nothing may go to that number.
+
+---
+
+## 11. Tame Meta Pixel
+
+If nobody uses the ad reports, remove the pixel. That is the best fix. Otherwise:
+
+| Do this | Why |
+| --- | --- |
+| Load the script through the [consent gate](#3-add-a-consent-gate-and-banner), under **marketing**, not analytics | Its data is used for advertising |
+| Remove the third argument of `fbq('init', ...)` | It sends email addresses and phone numbers. Hashing them does not make them anonymous |
+| Put `fbq('set', 'autoConfig', false, 'PIXEL_ID')` before `init` | Stops the automatic reading of buttons and page details |
+| Send only what the ad needs, such as an amount. No product names, search words or form answers | One product name can reveal an illness |
+| Keep it off pages about health, money trouble, religion, sexuality and children | The page address alone tells enough |
+| Let the server version (Conversions API) read the same saved choice | Otherwise "Reject" works only in the browser |
+
+**For the developer:** automatic advanced matching is a switch in Meta Events Manager. The code cannot show or change it, so put it on their list. Name Meta, the data and the purpose in the Privacy Policy.
+
+---
+
+## 12. Ask before the camera, the microphone or a face scan
+
+```js
+// Runs only when the user presses "Take a photo". The text above the button says why.
+button.addEventListener('click', async () => {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+  video.srcObject = stream;
+  const stop = () => stream.getTracks().forEach((track) => track.stop());
+  doneButton.addEventListener('click', stop, { once: true });
+  window.addEventListener('pagehide', stop, { once: true });
+});
+```
+
+- **Explain first, in your own words.** The browser or phone prompt does not say why. Text to paste is in [`wording.md`](wording.md#camera-microphone-and-face-scan).
+- Ask for sound only if sound is used. A "no" must not break the rest of the product.
+- On phones, ask when the feature is opened, not when the app starts, and write the real reason in `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`.
+- If the site never uses them, send the header `Permissions-Policy: camera=(), microphone=()`, so that no other script can ask either.
+- **Face scans need their own yes**, separate from the camera and the terms. Offer another way, such as a PIN. Store the result and not the face. If a face template must be kept, encrypt it and delete it when the account closes.
+
+---
+
+## 13. Ask everyone before recording or AI notes
+
+The order is the whole fix: **say it, ask, then start.** A recording that begins with the notice has already begun.
+
+| Where | What to change |
+| --- | --- |
+| Phone calls | Remove `record` from the call settings. Play the notice, wait for a key press or a clear "yes", then start recording through the provider |
+| AI that answers calls | Its first sentence says that it is an AI and whether it wants to record. If the caller says no, go on without recording or pass the call to a person |
+| Online meetings | The note-taker is off by default and does not join by itself. Someone starts it, everyone sees a request, and it begins when all have agreed |
+| Someone joins late | Pause, ask, then go on |
+| Someone says no | No recording and no transcript of that call. Offer written notes by a person |
+| Afterwards | Store who agreed and when. Delete the sound when the notes are done. No training of AI models without a separate yes |
+
+Live transcription counts as well, even if the sound is never saved.
+
+---
+
+## 14. Keep passwords and emails private
+
+| Leak | Repair |
+| --- | --- |
+| The password is sent by email or text | Send a link with a random code that works once and ends within an hour |
+| The password or a code stands in a link | Use a `POST` body. Links end up in histories, logs and other companies' statistics |
+| The API returns the whole user | List the fields to return. Never `password`, its hash, or somebody else's email |
+| All customers in one "To" or "Cc" line | One message per person |
+| "This email is already registered" | "If this address has an account, we have sent a message." Same answer and same speed each time |
+| Email addresses in public pages, exports or test files | Remove them, and use `example.com` in tests |
+| Staff can see every address | Show it only to those who need it, and log who looked |
+
+**If it has already happened:** stop the leak, make passwords invalid, write down what, when and who, and start the breach steps (`DAT-08`). In the Philippines the notice is due within 72 hours when the breach must be reported.

@@ -2,6 +2,8 @@
 
 Text to paste and adapt. Replace everything in `[brackets]` with facts from the project. If a sentence is not true for the project, change the project or remove the sentence.
 
+**Licence:** you may use the text in this file in any project, also for clients, without keeping the MIT licence notice.
+
 ## Contents
 
 - [Cookie banner](#cookie-banner)
@@ -12,6 +14,9 @@ Text to paste and adapt. Replace everything in `[brackets]` with facts from the 
 - [Refunds](#refunds)
 - [EU withdrawal](#eu-withdrawal)
 - [Email footer](#email-footer)
+- [Text messages](#text-messages)
+- [Camera, microphone and face scan](#camera-microphone-and-face-scan)
+- [Recording and AI notes](#recording-and-ai-notes)
 - [Deletion and removal requests](#deletion-and-removal-requests)
 - [AI notice](#ai-notice)
 - [Claims: say this instead](#claims-say-this-instead)
@@ -139,6 +144,54 @@ Email, sent at once:
 
 > You get this email because you asked for offers from [name] on [date]. **[Unsubscribe]** with one click.
 > [Legal name], [postal address]
+
+---
+
+## Text messages
+
+First text and every offer:
+
+> [Name]: [offer]. Reply STOP to end these texts.
+
+**Filipino:** [Name]: [alok]. I-reply ang STOP para tumigil ang mga text na ito.
+
+The only answer to STOP:
+
+> [Name]: You will get no more offers from us by text.
+
+**Filipino:** [Name]: Hindi na kami magpapadala ng mga alok sa text.
+
+---
+
+## Camera, microphone and face scan
+
+Above the button that opens the camera:
+
+> **Take a photo of your receipt**
+>
+> We open your camera for this photo only. No sound is recorded. The photo goes to [name] and is deleted after [30 days].
+
+Face scan, asked separately, box empty:
+
+> ☐ I agree that [name] scans my face to [check that I am the account owner]. The scan is deleted [right after the check].
+>
+> You can also [use a PIN] instead.
+
+**Filipino:** ☐ Pumapayag akong i-scan ng [name] ang aking mukha para [matiyak na ako ang may-ari ng account]. Buburahin ang scan [pagkatapos ng pagsusuri]. Puwede ring [gumamit ng PIN].
+
+---
+
+## Recording and AI notes
+
+An AI that answers the phone, before anything is recorded:
+
+> Hello, this is the AI assistant of [name]. May I record this call to [write down your order]? Say yes or press 1. Say no or press 2, and we go on without recording.
+
+**Filipino:** Hello, ito ang AI assistant ng [name]. Puwede ko bang i-record ang tawag na ito para [isulat ang order ninyo]? Sabihin ang oo o pindutin ang 1. Kung ayaw ninyo, pindutin ang 2, at tutuloy tayo nang walang recording.
+
+Meeting, shown to each person:
+
+> [Host] would like to use an AI note-taker. It writes down what everyone says and sends a summary to [people]. The sound is deleted after [the summary]. It starts only if everyone agrees. **[Agree]** **[Do not record me]**
 
 ---
 

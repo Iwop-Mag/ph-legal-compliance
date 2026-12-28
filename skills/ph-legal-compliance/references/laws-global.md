@@ -26,7 +26,8 @@ Load this file when people outside the Philippines and the EU can use the projec
 | **Other state privacy laws** | Businesses above each state's thresholds. About 20 states have a law in force | Opt-out of sale and targeted ads, opt-in for sensitive data. 12 states require honouring browser opt-out signals | `TRK-08` `DAT-03` |
 | [**FTC Act**, Section 5](https://www.law.cornell.edu/uscode/text/15/45) | Any business with US users | Do what the privacy policy says. Breaking your own policy is a deceptive practice | `DOC-01` |
 | [**California Invasion of Privacy Act**](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=631) and similar wiretap laws | Session recording, chat widgets, pixels | Consent before recording. Many lawsuits are based on this law | `TRK-06` |
-| [**Illinois BIPA**](https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=3004) | Face, fingerprint or voice recognition | Written consent and a published retention policy before collecting | `DAT-03` |
+| [**California Penal Code**, Sec. 632](https://california.public.law/codes/penal_code_section_632) | Confidential calls or meetings with people in California are recorded | Consent of **all** parties. US federal law accepts one party, and several states are stricter | `DAT-13` |
+| [**Illinois BIPA**](https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=3004) | Face, fingerprint or voice recognition | Written consent and a published retention policy before collecting | `DAT-11` `DAT-03` |
 | [**HIPAA**](https://www.hhs.gov/hipaa/index.html) | Health providers, insurers and their suppliers | Special contracts and security. Ask for a lawyer | `DAT-03` |
 
 **COPPA: what changed on 22 April 2026**
@@ -45,7 +46,7 @@ The amended rule is now fully in force. Check for all of these:
 | Law | Applies when | What the project must do | Checks |
 | --- | --- | --- | --- |
 | [**CAN-SPAM** Rule, 16 CFR Part 316](https://www.ecfr.gov/current/title-16/part-316) | Commercial email to the US | Honest subject and sender, postal address, working unsubscribe, honoured within 10 business days | `MSG-02` `MSG-03` |
-| [**TCPA**, 47 U.S.C. 227](https://www.law.cornell.edu/uscode/text/47/227) | Automated calls and texts | Prior express consent, and an easy stop | `MSG-04` |
+| [**TCPA**, 47 U.S.C. 227](https://www.law.cornell.edu/uscode/text/47/227), with [47 CFR 64.1200(a)(10) as changed on 25 November 2026](https://www.govinfo.gov/content/pkg/FR-2026-10-26/pdf/2026-21821.pdf) | Automated calls and texts | Prior express consent. If replies are the way to stop, accept each of these words: stop, quit, end, revoke, opt out, cancel, unsubscribe. Finish within 10 business days. One confirmation within five minutes, without marketing | `MSG-04` `MSG-05` |
 | [**ROSCA**, 15 U.S.C. 8403](https://www.law.cornell.edu/uscode/text/15/8403) | Free trials and auto-renewal | Clear terms before taking card details, express consent, simple cancellation. Several states are stricter | `PAY-05` |
 | [**Fake Reviews Rule**, 16 CFR Part 465](https://www.ecfr.gov/current/title-16/part-465) | Reviews or testimonials | No fake, bought or AI-invented reviews, and no hiding of negative ones | `CON-01` |
 | [**Endorsement Guides**, 16 CFR Part 255](https://www.ecfr.gov/current/title-16/part-255) | Influencers, affiliate links | Disclose the relationship clearly | `CON-02` |
@@ -139,3 +140,4 @@ The privacy label and Data safety form must match what every SDK in the app coll
 | **India, DPDP Rules** | Main duties due on 13 May 2027 |
 | **US ADA Title II deadlines** | Already moved once, by one year |
 | **Minimum age for social media** | More countries are adding one. Check each target country |
+| **AI note-takers in US courts** | In *In re Otter.AI Privacy Litigation* (N.D. California), wiretap and voiceprint claims were allowed to go on in August 2026. That is not a finding that the company broke the law |

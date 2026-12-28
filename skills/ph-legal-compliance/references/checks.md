@@ -2,7 +2,7 @@
 
 Every check has an ID. Use the same ID in `LEGAL-ISSUES.md` so that the developer can find the rule behind each issue.
 
-**How to read the tables:** a check passes only if the "Passes when" cell is true. Law names are short here. The full names, numbers and links are in the law files.
+**How to read the tables:** a check passes only if the "Passes when" cell is true. Law names are short here. The full names, numbers and links are in the law files. The exact words of the law behind each check are in [`citations.md`](citations.md).
 
 ## Contents
 
@@ -31,6 +31,7 @@ Every check has an ID. Use the same ID in `LEGAL-ISSUES.md` so that the develope
 | **TRK-06** | No keystroke capture | Session recording and analytics never record what people type | DPA, GDPR Art. 5 and 25, wiretap laws |
 | **TRK-07** | SDKs are audited | Every third-party SDK is listed with what it collects, and unused ones are removed | GDPR Art. 28, DPA Sec. 14 and 21 |
 | **TRK-08** | Browser opt-out is honoured | A Global Privacy Control signal turns off sale, sharing and ad targeting, and the user can see that it did | CCPA and other US state laws |
+| **TRK-09** | Ad pixels send only what was agreed | Meta Pixel and its server version (Conversions API) start only after a yes to advertising, never receive form contents or sensitive pages, and the Privacy Policy names Meta | DPA Sec. 13 and 16(b), DPA rules Sec. 20(b), ePrivacy Art. 5(3), GDPR Art. 9 |
 
 **Where to look**
 
@@ -41,6 +42,7 @@ Every check has an ID. Use the same ID in `LEGAL-ISSUES.md` so that the develope
 - Mobile SDKs that start in `AppDelegate`, `MainApplication` or `App.tsx` before any choice is shown.
 - For `TRK-04`, read the code path for "Reject". Many banners save the choice and never check it again.
 - For `TRK-06`, look for `maskAllInputs: false`, `data-hj-allow`, `inputSanitizer: false`, and custom `keydown` or `input` listeners that send data.
+- For `TRK-09`, look at the third argument of `fbq('init', ...)`. An email address or phone number there is "advanced matching". It can also be switched on in the Meta dashboard, where the code does not show it, so ask. Then read every `fbq('track', ...)`: a product name, a page address or a search term can reveal health, religion or sexual life. Check that the server version reads the same consent.
 
 > [!NOTE]
 > `next/font/google` and `@fontsource/*` packages pass `TRK-02`. They download the font at build or install time and serve it from the project's own domain. Flutter's `google_fonts` package fails unless runtime fetching is turned off and the files are bundled.
@@ -61,6 +63,9 @@ Every check has an ID. Use the same ID in `LEGAL-ISSUES.md` so that the develope
 | **DAT-08** | Ready for a breach | A named person and written steps that can meet a 72-hour deadline | DPA Sec. 20(f), NPC Circular 16-03, GDPR Art. 33 and 34 |
 | **DAT-09** | Officer and registration | A data protection officer is named, and NPC registration was checked against the thresholds | NPC Circular 2022-04, GDPR Art. 37 |
 | **DAT-10** | Automated decisions are fair | People are told about profiling or automated decisions and can ask for a human | DPA Sec. 16, GDPR Art. 22, EU AI Act |
+| **DAT-11** | Face scans need a clear yes | No face is detected, matched or analysed before the person was told why and agreed. There is another way for people who refuse, and face data is deleted when the purpose ends | DPA Sec. 3(g), 12 and 16, GDPR Art. 9, Illinois BIPA |
+| **DAT-12** | Camera and microphone wait for the user | They start only after the user presses something that says what will happen and why, only what is needed is opened, it is visible while on, and it stops when the user leaves | DPA Sec. 12 and 16, RA 4200, RA 9995 |
+| **DAT-13** | Nobody is recorded without knowing | Calls, meetings and AI note-takers record or transcribe only after **everyone** taking part agreed. An AI that answers a call says so first. Someone who refuses can go on without being recorded | RA 4200 Sec. 1, *Ramirez v. Court of Appeals*, DPA, California Penal Code Sec. 632 |
 
 **Where to look**
 
@@ -69,6 +74,8 @@ Every check has an ID. Use the same ID in `LEGAL-ISSUES.md` so that the develope
 - Logs. Printing a whole request object usually prints passwords and tokens as well.
 - `SELECT *` results sent to the browser. The page shows three fields and the network panel shows thirty.
 - For `DAT-04`, "delete" must reach backups, search indexes, file storage and third parties, not only hide the account.
+- For `DAT-12`, a request on page load fails, even though the browser shows its own prompt. That prompt does not say why. Look for `getUserMedia` outside a click handler, `audio: true` when only a picture is needed, and streams whose tracks are never stopped.
+- For `DAT-13`, look for settings that start by themselves: `record: true` or `record-from-answer` on a call, a bot that joins every meeting in the calendar, a transcription service opened when the call connects. Then find where the yes of **each** person is asked and stored, including those who join late.
 
 > [!WARNING]
 > **Philippine law has a longer list of sensitive data than the GDPR.** Under DPA Sec. 3(l) it includes **age, marital status, education, race, religion, health** and **government-issued numbers** such as SSS, TIN and licence numbers. A birthdate field therefore falls under both `DAT-03` and `AGE-01`. Ask for the least that works: "I am 18 or older" is better than a birthdate, and a birth year is better than a full date.
@@ -87,8 +94,11 @@ Privacy laws require "appropriate" security, so weak security is a legal issue a
 | **SEC-04** | Users see only their own data | Every endpoint checks who is asking, and input is validated and queries are parameterised | DPA Sec. 20, GDPR Art. 32, RA 10175 |
 | **SEC-05** | Safe cookies and headers | Session cookies use `Secure`, `HttpOnly` and `SameSite`, and basic security headers are set | OWASP ASVS |
 | **SEC-06** | Logs hold no personal data | No passwords, tokens, card data or full personal records in logs or error reports | DPA Sec. 11, GDPR Art. 5 |
+| **SEC-07** | Passwords and emails stay private | A password is never shown, emailed, put in a link or returned by the server. An email address reaches nobody the owner did not agree to: no open lists, no shared "To" line, no extra fields in an API answer, no "this email is registered" message | DPA Sec. 20, 26 and 32, RA 10175 Sec. 4(a)(5), GDPR Art. 5(1)(f) |
 
 If a real secret is found, tell the developer right away: **revoke it first, then remove it**. Deleting the line does not help because Git keeps the history. Never read or print the value: work from the scanner's masked output and let the developer check it.
+
+**For `SEC-07`, both kinds count.** The Data Privacy Act punishes giving access through negligence (Sec. 26) as well as disclosing on purpose without consent (Sec. 32). Follow the `password` and `email` fields to every place that sends or shows them: emails, links, API answers, exports, admin pages, error messages, webhooks and public files. If data has already leaked, go to `DAT-08` at once, because the 72 hours may be running.
 
 ---
 
@@ -177,7 +187,7 @@ The contents of each page are listed in [`page-contents.md`](page-contents.md).
 
 | ID | Check | Passes when |
 | --- | --- | --- |
-| **ACC-01** | Alternative text | Every meaningful image, icon button, chart and `<svg>` has a text alternative, and decorative ones use `alt=""` |
+| **ACC-01** | Alternative text | Every meaningful image, chart and `<svg>` has a text alternative, and decorative ones use `alt=""` |
 | **ACC-02** | Contrast | Text is at least 4.5:1, large text 3:1, and buttons, borders and focus rings 3:1, in every theme |
 | **ACC-03** | Keyboard | Everything works with Tab, Shift+Tab, Enter, Space, Esc and arrow keys, in a logical order, with no trap |
 | **ACC-04** | Visible focus | The focused element is always clearly visible and not covered by a sticky header |
@@ -186,6 +196,7 @@ The contents of each page are listed in [`page-contents.md`](page-contents.md).
 | **ACC-07** | Media and motion | Captions for video, no autoplay sound, no flashing, and reduced motion is respected |
 | **ACC-08** | Zoom and touch | Zoom is not blocked, 400% zoom works, targets are at least 24×24 CSS pixels, and dragging has an alternative |
 | **ACC-09** | Accessibility statement | A page states the level reached, known gaps and a contact |
+| **ACC-10** | Buttons and links say what they do | Each one has a name that tells its purpose without the surrounding picture, such as "Remove Barako beans from cart". Not empty, and not "button" or "icon". A link that says "here" passes only when its own sentence explains it |
 
 **Laws:** EU Accessibility Act, Magna Carta for Disabled Persons (RA 7277), DICT MC 2017-004, ADA, UK Equality Act. The law files say who each one covers.
 
@@ -193,6 +204,7 @@ The contents of each page are listed in [`page-contents.md`](page-contents.md).
 
 - Contrast: `node scripts/scan.mjs --contrast "#767676" "#ffffff"`
 - Keyboard: a `<div>` or `<span>` with a click handler fails unless it has a role, a tab stop and key handling. Use a `<button>` instead.
+- Names: read only the names of all buttons and links, as a screen reader lists them. "Button, button, button" fails. Where a list repeats a button, the name includes the item. If there is visible text, the name must contain it.
 - Focus: `outline: none` without a replacement style fails.
 - React Native: check `accessibilityLabel`, `accessibilityRole` and touch target size.
 - Do not add an accessibility overlay widget as a fix. It does not repair the code and it loads another third-party script.
@@ -208,11 +220,14 @@ The contents of each page are listed in [`page-contents.md`](page-contents.md).
 | **MSG-01** | Opt-in first | Marketing messages go only to people who agreed, with a record of when and how | ePrivacy Art. 13, DPA, CASL |
 | **MSG-02** | Unsubscribe works | Every automated or marketing email has a visible link that works in one step without login, plus `List-Unsubscribe` headers | CAN-SPAM, ePrivacy Art. 13, RFC 8058 |
 | **MSG-03** | Honest sender | Real sender name, postal address where required, and a subject line that matches the content | CAN-SPAM, E-Commerce Directive Art. 6 |
-| **MSG-04** | SMS, calls and push | Separate consent, and a simple way to stop such as replying STOP or a settings switch | TCPA, ePrivacy, DPA |
+| **MSG-04** | SMS, calls and push | Separate consent for each, and every message names the sender and says how to stop. In the Philippines, no broadcast texts between 9 PM and 7 AM | NTC MC 03-03-2005, DPA, TCPA, ePrivacy |
+| **MSG-05** | STOP stops the texts | A reply of STOP is received, stored, and checked right before **every** later marketing text, from every number, campaign and provider. At most one confirmation follows, without marketing | DPA rules Sec. 34(b), GDPR Art. 21(3), US 47 CFR 64.1200(a)(10) |
 
 Messages the user needs, such as receipts and password resets, do not need an unsubscribe link. Adding marketing to them does.
 
 **Where to look:** the mail library, templates, queues and cron jobs. Then check that the unsubscribe link changes a field that the sending code reads.
+
+**For `MSG-05`, follow one STOP through the code:** the webhook for incoming texts, the field it sets, and the send function. It fails when nothing listens to replies, when only the current campaign ends, when messages already waiting in the queue still go out, when an import or a new sign-up form switches the person on again, or when only the exact word `STOP` in capitals counts. It is the customer's decision, so no "Are you sure?" and no reason is asked.
 
 ---
 

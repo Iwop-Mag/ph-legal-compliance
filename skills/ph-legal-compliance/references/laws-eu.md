@@ -30,7 +30,7 @@ Load this file when people in the EU can use the project or buy from it. These l
 
 | Article | Topic | Article | Topic |
 | --- | --- | --- | --- |
-| 5 | Principles, including data minimisation | 25 | Privacy by design and by default |
+| 5 | Principles, including data minimisation and confidentiality | 25 | Privacy by design and by default |
 | 6, 9 | Legal basis, special categories | 27 | Representative in the EU for operators outside it |
 | 7 | Conditions for consent | 28 | Contracts with processors |
 | 8 | Children's consent, age 13 to 16 by country | 30 | Record of processing |
@@ -39,6 +39,8 @@ Load this file when people in the EU can use the project or buy from it. These l
 | 22 | Automated decisions | 35 | Data protection impact assessment |
 
 **Fines:** up to €20 million or 4% of worldwide annual turnover (Art. 83).
+
+**Two articles that are easy to miss.** Art. 9 covers biometric data used to identify someone, so face recognition normally needs explicit consent. Art. 21(3) says that after an objection, data may no longer be used for direct marketing. That includes texts.
 
 > [!NOTE]
 > **Google Fonts.** On 20 January 2022 the Regional Court of Munich (LG München I, case 3 O 17493/20) awarded a visitor €100 because a website sent his IP address to Google by loading a font. The court rejected "legitimate interest" because the font could have been self-hosted. This is a German ruling and not a rule for the whole EU, but the same reasoning fits every embedded resource that could be hosted locally.
@@ -93,6 +95,7 @@ Micro and small businesses are exempt from most of the extra duties for online *
 | --- | --- |
 | 2 February 2025 | Banned uses, such as manipulation, social scoring and emotion recognition at work or school |
 | 2 August 2026 | Transparency (Art. 50): tell people they are talking to AI, and label deepfakes |
+| 2 August 2026 | Emotion recognition and sorting people by body or face features: tell the people exposed to it (Art. 50(3)) |
 | 2 December 2026 | Generative systems already on the market must also mark their output in a machine-readable way. Bans on "nudify" tools and AI child abuse material |
 | 2 December 2027 | High-risk uses, such as hiring, education, credit and access to services |
 | 2 August 2028 | High-risk AI inside regulated products |

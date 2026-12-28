@@ -88,6 +88,80 @@ test('ignores plain words in log messages', () => {
   assert.deepEqual(checks('a.php', '<?php error_log(print_r($_POST, true));'), ['SEC-06']);
 });
 
+test('buttons and links need a name that says something', () => {
+  for (const good of ['<button>Save order</button>', '<button aria-label="Close menu"><svg></svg></button>', '<button><img src="/x.png" alt="Search"></button>',
+    '<button><span class="sr-only">Close menu</span><i class="fa fa-x"></i></button>', '<button>{label}</button>', '<button {...props}><XIcon /></button>',
+    '<button><Trans id="save" /></button>', '<button onClick={() => a > b}>Buy</button>', '<button><?= $label ?></button>', '<a id="top"></a>', '<Button title="Pay" />',
+    '<Button :label="name"><XIcon /></Button>', '<a href="/a"><span v-safe-html="title" /></a>', '<p>Click <a href="/a">here</a> to see the list.</p>']) {
+    assert.ok(!checks('a.jsx', good).includes('ACC-10'), good);
+  }
+  for (const bad of ['<button></button>', '<button>Button</button>', '<button aria-label="button"><XIcon /></button>', '<button><TrashIcon /></button>',
+    '<button><i class="fa fa-x"></i></button>', '<a href="/more">Click here</a>', '<button>&times;</button>']) {
+    assert.ok(checks('a.jsx', bad).includes('ACC-10'), bad);
+  }
+});
+
+test('Meta Pixel: loading it and sending personal details are two leads', () => {
+  assert.deepEqual(checks('a.js', "fbq('init', '123');"), ['TRK-09']);
+  assert.deepEqual(checks('a.js', "fbq('init', '123', { em: user.email });"), ['TRK-09', 'TRK-09']);
+});
+
+test('finds faces, cameras and recordings', () => {
+  assert.deepEqual(checks('a.js', "import * as faceapi from 'face-api.js';"), ['DAT-11']);
+  assert.deepEqual(checks('a.js', 'const s = await navigator.mediaDevices.getUserMedia({ video: true });'), ['DAT-12']);
+  assert.deepEqual(checks('a.js', "twiml.dial({ record: 'record-from-answer' });"), ['DAT-13']);
+  assert.deepEqual(checks('a.ts', 'const record: Partial<Record<string, Row>> = {}; saveRecord(record);'), []);
+});
+
+test('finds passwords and emails that reach others', () => {
+  assert.deepEqual(checks('a.js', 'res.json({ name: user.name, password: user.password });'), ['SEC-07']);
+  assert.deepEqual(checks('a.js', "res.json({ message: 'Wrong password' });"), []);
+  assert.deepEqual(checks('a.js', 'const link = `/login?password=${pass}`;'), ['SEC-07']);
+  assert.deepEqual(checks('a.js', 'send({ to: customers.map((c) => c.email) });'), ['SEC-07']);
+});
+
+test('text messages need something that handles STOP', () => {
+  const missing = (text) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'sms.js'), text);
+      return scan(dir).missing.map((page) => page.check);
+    } finally {
+      fs.rmSync(dir, { recursive: true });
+    }
+  };
+  assert.ok(missing("import twilio from 'twilio';").includes('MSG-05'));
+  assert.ok(!missing("import twilio from 'twilio';\nif (body === 'stop') optOut(from);").includes('MSG-05'));
+  assert.ok(missing("import twilio from 'twilio';\nplayer.on('stop', save);").includes('MSG-05'));
+  assert.ok(!missing("import twilio from 'twilio';\nconst words = ['STOP', 'UNSUBSCRIBE'];").includes('MSG-05'));
+  assert.ok(!missing('export const a = 1;').includes('MSG-05'));
+});
+
+test('an installed copy of the skill is not part of the project', () => {
+  for (const place of ['.agents/skills', '.claude/skills', '.cursor/skills', 'tools']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'package.json'), '{"dependencies":{"nodemailer":"7.0.0","react-ga4":"2.1.0"}}');
+      fs.cpSync(path.join(root, skill), path.join(dir, place, 'ph-legal-compliance'), { recursive: true });
+      const result = scan(dir);
+      assert.equal(result.filesRead, 1, place);
+      assert.deepEqual(result.present, [], place);
+      assert.ok(result.missing.some((page) => page.check === 'MSG-02'), place);
+    } finally {
+      fs.rmSync(dir, { recursive: true });
+    }
+  }
+});
+
+test('every check has its law in citations.md', () => {
+  const ids = (file, re) => new Set([...read(`${skill}/references/${file}`).matchAll(re)].map((m) => m[1]));
+  const row = /^\| \*\*([A-Z]{3}-\d{2})\*\*/gm;
+  assert.deepEqual([...ids('citations.md', row)].sort(), [...ids('checks.md', row)].sort());
+  const text = read(`${skill}/references/citations.md`);
+  const defined = new Set([...text.matchAll(/^\[([\w-]+)\]: https:/gm)].map((m) => m[1]));
+  for (const [, source] of text.matchAll(/\]\[([\w-]+)\]/g)) assert.ok(defined.has(source), `[${source}] has no link`);
+});
+
 test('contrast matches the WCAG formula', () => {
   assert.equal(contrast('#000', '#fff'), 21);
   assert.ok(contrast('#767676', 'white') >= 4.5);

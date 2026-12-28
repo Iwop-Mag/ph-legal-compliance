@@ -12,6 +12,8 @@
 
 ![A visit to the sample shop, before and after. On opening the page, six other servers are contacted before and two after. After pressing Reject and reloading, the same six and the same two. While typing a password, every key is sent before and nothing after.](examples/before-after.png)
 
+*Measured on the sample shop as it was in version 1.0.0. The copy in this repository no longer sends what is typed. [Why](#security-audits).*
+
 An open-source skill for Claude Code and other AI coding tools. It reads your repository against Philippine law, fixes what is safe to fix, and writes `LEGAL-ISSUES.md`: what stops the release, why, and the exact change to make. When people abroad use your product, it adds the EU, US and UK rules that reach you.
 
 ## Install
@@ -44,9 +46,9 @@ Most checklists start with documents. This one starts with a person opening your
 | --- | --- | --- |
 | **1. Arrive** | Who else learns that I am here? | A Google Fonts link sends every IP address away |
 | **2. Join** | Why do you need this about me? | Civil status is saved, and nothing ever reads it |
-| **3. Use** | Is this true, and can everyone use it? | Reviews by "John Doe" in a JSX file |
+| **3. Use** | Is this true, can everyone use it, and who is listening? | An AI note-taker records before anyone agreed |
 | **4. Pay** | Is the first price the last price? | ₱25 is added at checkout |
-| **5. Hear from you** | Did I agree to this email? | The opt-in box is there, and no code reads it |
+| **5. Hear from you** | Did I agree to this, and does STOP work? | A customer replies STOP, and the texts go on |
 | **6. Leave** | Is going as easy as coming? | No way to delete an account |
 | **7. Small print** | Does this text fit the Philippines? | A jury waiver, in a country without juries |
 | **8. Backstage** | Could you prove it to the NPC? | No end date for any data |
@@ -86,11 +88,13 @@ The checks are tied to cases where somebody paid for the same mistake.
 | Passwords kept as MD5 | EDF, €600,000, 2022, among other failings |
 | Marketing email without a way out | Experian, $650,000, 2023 |
 
+Healthline and Experian settled. A settlement ends a case and does not prove what was alleged.
+
 Every source, and more cases: [`cases.md`](skills/ph-legal-compliance/references/cases.md).
 
 ## What it knows
 
-74 checks, and more than 100 laws, rules and standards.
+81 checks, and more than 100 laws, rules and standards.
 
 | File | Inside |
 | --- | --- |
@@ -98,8 +102,9 @@ Every source, and more cases: [`cases.md`](skills/ph-legal-compliance/references
 | [Contracts in the Philippines](skills/ph-legal-compliance/references/contracts-philippines.md) | Terms copied from the US that do not work here, liability limits, who owns commissioned code, non-competes, NDAs, software licences, unpaid clients |
 | [EU laws](skills/ph-legal-compliance/references/laws-eu.md) | GDPR, ePrivacy, Accessibility Act, Digital Services Act, AI Act, the withdrawal function of 2026 |
 | [Global laws](skills/ph-legal-compliance/references/laws-global.md) | COPPA, CCPA, UK GDPR, 13 more countries, app stores, WCAG, PCI DSS |
+| [Citations](skills/ph-legal-compliance/references/citations.md) | Every check next to the exact words of its law, with chapter, section and a link that opens without an account. It says so where no Philippine law was found |
 | [Wording](skills/ph-legal-compliance/references/wording.md) | Banner, consent, refund, deletion and contract text to paste, partly in Filipino |
-| [Fixes](skills/ph-legal-compliance/references/fixes.md) | Self-hosted fonts, consent gate, unsubscribe, age check and more, by framework |
+| [Fixes](skills/ph-legal-compliance/references/fixes.md) | Self-hosted fonts, consent gate, unsubscribe, STOP for texts, Meta Pixel, camera, recording, age check and more |
 
 ## How far you can trust it
 
@@ -107,7 +112,7 @@ Every source, and more cases: [`cases.md`](skills/ph-legal-compliance/references
 - **It is tested on its own examples.** The banner and the before-and-after figure were checked in Chrome. The scanner was also run on larger open-source projects to reduce false alarms.
 - **It is not legal advice, and not a certificate.** It can show a problem. It cannot prove that none is left. Ask a lawyer about anything important.
 - **It sees code only.** Contracts, dashboards and daily practice are invisible to it.
-- **Laws move.** Changes from 2025 and 2026 were confirmed online on 26 December 2026. Section numbers in older laws were not each compared with the official text. Every law file ends with a watch list.
+- **Laws move.** Changes from 2025 and 2026 were confirmed online on 26 December 2026. The quotations in [`citations.md`](skills/ph-legal-compliance/references/citations.md) were compared with their sources word for word on 28 December 2026. Section numbers that are not quoted there were not all compared. Every law file ends with a watch list.
 - **`LEGAL-ISSUES.md` lists open weaknesses.** In a public repository, consider keeping it out of Git until they are closed.
 
 ## Security audits
@@ -160,12 +165,13 @@ The most useful contribution is a correction to a law. Give the law, the section
 ```bash
 node --test tests/*.test.mjs    # must pass
 node tests/check-links.mjs      # lists links that no longer open
+node tests/check-quotes.mjs     # compares every quotation with its source. Needs pdftotext for two PDF files
 ```
 
 [Open an issue](https://github.com/Iwop-Mag/ph-legal-compliance/issues) if it missed something or raised a false alarm.
 
 ## Credits
 
-Inspired by the depth of [claude-legal-skill](https://github.com/evolsb/claude-legal-skill), which reviews contracts under mostly US practice. The text, checks and code here were written separately, for the Philippines and for codebases. Font packages come from [Fontsource](https://fontsource.org/).
+Inspired by the depth of [claude-legal-skill](https://github.com/evolsb/claude-legal-skill), which reviews contracts under mostly US practice. The text, checks and code here were written separately, for the Philippines and for codebases, with the help of an AI coding tool. The author reviewed them. No lawyer has. Font packages come from [Fontsource](https://fontsource.org/).
 
-[MIT License](LICENSE)
+[MIT License](LICENSE). The text in [`wording.md`](skills/ph-legal-compliance/references/wording.md) and the script [`consent-gate.js`](skills/ph-legal-compliance/assets/consent-gate.js) may be used in any project without the licence notice.

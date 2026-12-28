@@ -7,11 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const files = fs.readdirSync(root, { recursive: true }).map(String).filter((f) => f.endsWith('.md') && !/node_modules|fixtures/.test(f));
+const files = fs.readdirSync(root, { recursive: true }).map(String).filter((f) => f.endsWith('.md') && !/^\.|node_modules|fixtures/.test(f));
 const links = new Map();
 for (const file of files) {
   const text = fs.readFileSync(path.join(root, file), 'utf8');
-  for (const [, url] of text.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) links.set(url, file);
+  for (const [, url] of text.matchAll(/\](?:\(|: )(https?:\/\/[^)\s]+)/g)) links.set(url, file);
 }
 
 async function status(url) {

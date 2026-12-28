@@ -16,7 +16,7 @@ import path from 'node:path';
 const SKIP_DIRS = new Set([
   'node_modules', 'vendor', 'bower_components', '.git', 'dist', 'build', 'out', 'target', 'coverage',
   '.next', '.nuxt', '.output', '.svelte-kit', '.astro', '.turbo', '.cache', '.vercel', '.netlify',
-  '.expo', 'Pods', '.gradle', 'DerivedData', '.dart_tool', '.venv', 'venv', '__pycache__', '.claude', '.idea',
+  '.expo', 'Pods', '.gradle', 'DerivedData', '.dart_tool', '.venv', 'venv', '__pycache__', '.claude', '.agents', '.idea',
 ]);
 const MARKUP = ['html', 'htm', 'php', 'phtml', 'twig', 'ejs', 'hbs', 'njk', 'liquid', 'erb', 'cshtml', 'vue', 'svelte', 'astro', 'jsx', 'tsx', 'js', 'mjs', 'mdx'];
 const STYLE = ['css', 'scss', 'sass', 'less'];
@@ -41,7 +41,9 @@ const TRANSLATIONS = /(^|\/)(lang|langs|locales?|i18n|translations)\//i;
 const RULES = [
   // Tracking
   { check: 'TRK-02', title: 'Font loaded from another company', re: /fonts\.googleapis\.com|fonts\.gstatic\.com|fonts\.google\.com|use\.typekit\.net|fonts\.bunny\.net|fast\.fonts\.net|\bgoogle_fonts\s*:/i },
-  { check: 'TRK-03', title: 'Analytics, ads or tracking SDK', re: /googletagmanager\.com|google-analytics\.com|\bgtag\s*\(|react-ga4?\b|@next\/third-parties|connect\.facebook\.net|\bfbq\s*\(|react-facebook-pixel|analytics\.tiktok\.com|\bttq\.|snap\.licdn\.com|static\.ads-twitter\.com|googlesyndication|doubleclick\.net|\bmixpanel\b|@?segment\/analytics|cdn\.segment\.com|@amplitude\/|amplitude-js|\bposthog\b|plausible\.io|@vercel\/(analytics|speed-insights)|cloudflareinsights|firebase\/analytics|firebase-analytics|FirebaseAnalytics|getAnalytics\s*\(|appsflyer|adjust\.com|react-native-adjust|onesignal|matomo|umami\.is|hubspot\.com|js\.hs-scripts/i },
+  { check: 'TRK-03', title: 'Analytics, ads or tracking SDK', re: /googletagmanager\.com|google-analytics\.com|\bgtag\s*\(|react-ga4?\b|@next\/third-parties|analytics\.tiktok\.com|\bttq\.|snap\.licdn\.com|static\.ads-twitter\.com|googlesyndication|doubleclick\.net|\bmixpanel\b|@?segment\/analytics|cdn\.segment\.com|@amplitude\/|amplitude-js|\bposthog\b|plausible\.io|@vercel\/(analytics|speed-insights)|cloudflareinsights|firebase\/analytics|firebase-analytics|FirebaseAnalytics|getAnalytics\s*\(|appsflyer|adjust\.com|react-native-adjust|onesignal|matomo|umami\.is|hubspot\.com|js\.hs-scripts/i },
+  { check: 'TRK-09', title: 'Meta Pixel sends an email, phone number or name', re: /\bfbq\s*\(\s*["']init["']\s*,[^,)]+,\s*[{\w]|\badvancedMatching\b/i },
+  { check: 'TRK-09', title: 'Meta Pixel or its server version', re: /connect\.facebook\.net|facebook\.com\/tr\b|\bfbq\s*\(|react-facebook-pixel|facebook-nodejs-business-sdk|facebook_business\.adobjects|graph\.facebook\.com\/[^"'`\s]*\/events/i },
   { check: 'TRK-06', title: 'Session recording tool', re: /static\.hotjar\.com|@hotjar\/|clarity\.ms|@microsoft\/clarity|fullstory|logrocket|smartlook|mouseflow|luckyorange|inspectlet|\brrweb\b|replayIntegration|@sentry\/replay|datadog-rum|browser-rum/i },
   { check: 'TRK-06', title: 'Typed text may be recorded', re: /maskAllInputs["']?\s*[:=]\s*false|maskAllText["']?\s*[:=]\s*false|inputSanitizer["']?\s*[:=]\s*false|data-hj-allow|data-clarity-unmask|defaultPrivacyLevel["']?\s*:\s*["']allow/i },
   { check: 'TRK-06', title: 'Key presses are listened to (check that they are not sent)', kind: CODE, re: /addEventListener\s*\(\s*["'](keydown|keyup|keypress)["']|document\.onkey(down|up|press)/i },
@@ -50,7 +52,10 @@ const RULES = [
   { check: 'TRK-03', title: 'Cookie or browser storage', kind: CODE, re: /document\.cookie\s*=|\bsetcookie\s*\(|(local|session)Storage\.setItem|cookies\(\)\.set|\bres\.cookie\s*\(|js-cookie/i },
 
   // Personal data
-  { check: 'DAT-01', title: 'Device permission or location', re: /navigator\.geolocation|getUserMedia|navigator\.contacts|android\.permission\.(ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION|READ_CONTACTS|READ_SMS|RECORD_AUDIO|CAMERA|READ_CALL_LOG|READ_PHONE_STATE)|NS(Location|Contacts|Microphone|Camera|PhotoLibrary|UserTracking)\w*UsageDescription|expo-(location|contacts)/i },
+  { check: 'DAT-01', title: 'Device permission or location', re: /navigator\.geolocation|navigator\.contacts|android\.permission\.(ACCESS_(FINE|COARSE|BACKGROUND)_LOCATION|READ_CONTACTS|READ_SMS|READ_CALL_LOG|READ_PHONE_STATE)|NS(Location|Contacts|PhotoLibrary|UserTracking)\w*UsageDescription|expo-(location|contacts)/i },
+  { check: 'DAT-11', title: 'Face detection or recognition', re: /face-api(\.js)?\b|@vladmandic\/(face-api|human)|@mediapipe\/face|@tensorflow-models\/(face|blazeface)|\bFace(Detector|Landmarker|Mesh|Recognizer)\b|\bface_recognition\b|\bdeepface\b|\binsightface\b|\b(CompareFaces|IndexFaces|DetectFaces|SearchFacesByImage)(Command)?\b|google_mlkit_face_detection|mlkit:face-detection|VNDetectFace\w*Request/i },
+  { check: 'DAT-12', title: 'Camera, microphone or screen is opened', re: /\bget(User|Display)Media\s*\(|android\.permission\.(CAMERA|RECORD_AUDIO)|NS(Camera|Microphone)UsageDescription|expo-(camera|av|audio)\b|react-native-vision-camera|\bAVCaptureSession\b/i },
+  { check: 'DAT-13', title: 'Recording or transcription: who agreed?', re: /new\s+MediaRecorder\s*\(|(webkit)?SpeechRecognition\s*\(|\brecord-from-(answer|ringing)|<Record\s+(action|timeout|maxLength|finishOnKey|playBeep|transcribe|recordingStatus)|<Transcription\s+\w+=|recordingStatusCallback|\bstartRecording\s*\(|\bauto_?(record|transcribe|join)\w*["']?\s*[:=]\s*["']?true|\b(deepgram|assemblyai|recall\.ai|fireflies\.ai|otter\.ai|whisper-1)\b|audio\.transcriptions\.create/i },
   { check: 'DAT-03', title: 'Sensitive data field', kind: [...CODE, ...DATA], re: /\b(birth_?date|date_?of_?birth|birthday|dob|civil_?status|marital_?status|religion|ethnicity|blood_?type|medical_?(history|condition|record)s?|disabilit(y|ies)|sexual_?orientation|sss_?(no|num|number|id)|tin_?(no|num|number)|philhealth(_?(no|number|id))?|pag_?ibig(_?(no|number|id))?|gsis_?(no|number|id)|passport_?(no|num|number|id)|national_?id|gov(ernment)?_?id|driver'?s?_?licen[sc]e|voter'?s?_?id|fingerprint_?(data|scan|template)|face_?(id|scan|template|descriptor))\b/i },
 
   // Security
@@ -59,6 +64,10 @@ const RULES = [
   { check: 'SEC-02', title: 'Unencrypted http:// request', kind: CODE, re: /(fetch|axios(\.\w+)?|url|href|src|action|baseURL|endpoint)\s*[(:=]\s*["'`]http:\/\/(?!localhost|127\.0\.0\.1|0\.0\.0\.0|10\.|192\.168\.|www\.w3\.org|schemas?\.)/i },
   { check: 'SEC-03', title: 'Weak hash, maybe for a password', kind: CODE, re: /\b(md5|sha1)\s*\(|createHash\s*\(\s*["'](md5|sha1)["']|hashlib\.(md5|sha1)/i },
   { check: 'SEC-06', title: 'Personal data may be logged', kind: CODE, ignoreStrings: true, re: /(console\.(log|info|debug|error)|error_log|logger\.\w+|print_r|var_dump|Log\.[dievw])\s*\([^)]*(\b(password|passwd|token|secret|email|user|card|req\.body)\b|\$_(POST|REQUEST|GET)\b)/i },
+
+  { check: 'SEC-07', title: 'Password may be sent or shown', kind: CODE, ignoreStrings: true, re: /\b(res\.(json|send)|jsonify|sendMail|send_mail|sendEmail|messages\.create|mail)\s*\(.*\b(password|passwd|password_?hash)\b/i },
+  { check: 'SEC-07', title: 'Password in a link', kind: CODE, re: /[?&](password|passwd|pwd)=(\$\{|["']\s*[+.]|<\?)/i },
+  { check: 'SEC-07', title: 'Many people in one address line', kind: CODE, re: /\b(to|cc)\s*:\s*[\w.]+\.(map|join)\s*\(/ },
 
   // Payments
   { check: 'PAY-01', title: 'Extra fee', kind: [...CODE, ...DATA], re: /\b(convenience|service|processing|handling|platform|booking|admin(istrative)?|transaction)[\s_-]?fees?\b/i },
@@ -90,7 +99,8 @@ const FEATURES = {
   payments: { label: 'Payments or selling', text: /\bstripe\b|paymongo|xendit|\bpaypal\b|gcash|paymaya|maya checkout|razorpay|braintree|dragonpay|woocommerce|add[-_ ]?to[-_ ]?cart/i, file: /checkout|payment|(^|\/)cart/i },
   signup: { label: 'Sign-up or accounts', text: /sign[-_ ]?up\b|create(d)?[-_ ]?account|createUser(WithEmailAndPassword)?\b|registerUser|\/register\b|INSERT INTO\s+[`"]?users\b/i, file: /sign-?up|register/i },
   email: { label: 'Sends email', text: /nodemailer|phpmailer|\bmail\s*\(\s*\$|sendgrid|\bresend\b|mailchimp|postmark|mailgun|brevo|sendMail\s*\(|Mail::|@aws-sdk\/client-ses/i },
-  sms: { label: 'Sends SMS or push', text: /\btwilio\b|semaphore\.co|vonage|expo-notifications|firebase\/messaging|web-push|onesignal/i },
+  texts: { label: 'Sends text messages', text: /\btwilio\b|semaphore\.co|vonage|\bmessagebird\b|\bplivo\b|\bitexmo\b|movider|client-(sns|pinpoint)\b/i },
+  push: { label: 'Sends push messages', text: /expo-notifications|firebase\/messaging|web-push|onesignal/i },
   uploads: { label: 'User content or uploads', text: /type=["']file["']|\bmulter\b|move_uploaded_file|\$_FILES|expo-image-picker|post_?comment|add_?comment|submit_?review/i },
   ai: { label: 'AI features', text: /\bopenai\b|@anthropic-ai\/|@google\/gen(erative-)?ai|@ai-sdk\/|api\.openai\.com/i },
   children: { label: 'May involve children', text: /\b(kids?|children|toddlers?|elementary|grade school|pupils?|kindergarten|learner_?reference|LRN)\b/i },
@@ -105,6 +115,7 @@ const PAGES = {
   'AGE-01': { label: 'Age check', file: /age-?_?(gate|check|verif)/i, text: /age[-_ ]?(gate|check|verif|confirm)|\b(birth_?(date|year)|date_?of_?birth|dob)\b|\b(18|13|16) (years old|or older|or over)|is_?adult|over_?18/i, onlyIf: 'signup' },
   'DAT-04': { label: 'Account or data deletion', file: /delete-?_?(account|user|data)|data-?_?deletion/i, text: /delete[-_ ]?(my[-_ ]?)?(account|user|profile|data)|deleteUser|erase[-_ ]?data|DELETE FROM\s+[`"]?users\b/i, onlyIf: 'signup' },
   'MSG-02': { label: 'Unsubscribe option', file: /unsubscribe/i, text: /unsubscribe/i, onlyIf: 'email' },
+  'MSG-05': { label: 'Something that handles a reply of STOP', file: /(sms|text)[-_]?(stop|opt-?_?out)|opt-?_?out[-_]?(sms|text)/i, text: /\b(body|text|message|msg|reply|keyword|content|command)\b.*["'`]stop["'`]|["'`]stop["'`]\s*,\s*["'`](stopall|unsubscribe|quit|cancel|end|revoke)\b|\bOptOutType\b|(sms|text)_?opt(ed)?_?out|opt(ed)?_?out_?(sms|text)|replies?\s+(with\s+)?stop\b/i, onlyIf: 'texts' },
   'PAY-04': { label: 'EU withdrawal function', file: /withdraw(al)?-?_?(form|contract|right|page)/i, text: /withdraw from (the |this )?contract|right of withdrawal/i, onlyIf: 'payments' },
 };
 
@@ -172,6 +183,46 @@ const has = (tag, attribute) => new RegExp(`[\\s:]${attribute}(\\s*=|[\\s/>])`, 
 const valueOf = (tag, attribute) => new RegExp(`[\\s:]${attribute}\\s*=\\s*\\{?\\s*["'\`]([^"'\`]*)`, 'i').exec(tag)?.[1] ?? '';
 const hasSpread = (tag) => /\{\s*\.\.\./.test(tag);
 
+// Names that tell a screen reader user nothing.
+const EMPTY_NAME = /^(button|btn|icon|image|link|click|click here|here|tap here)$/i;
+
+const ICON = /Icon|Svg|^(Fa|Fi|Md|Io|Ai|Bi|Bs|Hi|Ri|Tb|Lu)[A-Z]|^(X|Trash2?|Menu|Search|Plus|Minus|Close|Pencil|Edit\d?|Chevron\w+|Arrow\w+|Heart|Star|Settings|Share\d?|Bell)$/;
+
+// Text that a framework puts in at run time.
+const FILLED_LATER = /\s(v-[\w-]*(text|html)|dangerouslySetInnerHTML|x-text|x-html|\[inner(Text|HTML)\])\s*=/;
+
+// Returns the accessible name of a button or link, or null when it is built at run time.
+function nameOf(text, name, tag, index) {
+  if (hasSpread(tag)) return null;
+  for (const attribute of ['aria-label', 'accessibilityLabel', 'aria-labelledby', 'title']) {
+    if (!has(tag, attribute)) continue;
+    const value = valueOf(tag, attribute).trim();
+    return attribute === 'aria-labelledby' || !value || /[{$<]/.test(value) ? null : value;
+  }
+  if (tag.endsWith('/>') || FILLED_LATER.test(tag) || (/^[A-Z]/.test(name) && /\s:?(label|text|children)\s*=/.test(tag))) return null;
+  const start = index + tag.length;
+  const end = text.indexOf(`</${name}`, start);
+  if (end < 0 || end - start > 3000) return null;
+  const inside = text.slice(start, end).replace(/\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, '');
+  if (/<\?|<%|\{\{|\{%|\{!!/.test(inside) || FILLED_LATER.test(inside)) return null; // Template code may print a name.
+  const children = [...openingTags(inside, '[A-Za-z][\\w.]*')];
+  // A component such as <Trans /> may print text. Only icons are known to print none.
+  if (children.some((child) => child.name === 'slot' || (/^[A-Z]/.test(child.name) && !ICON.test(child.name)))) return null;
+  if (children.some((child) => /\s(alt|aria-label)\s*=\s*\{/.test(child.tag))) return null;
+  const labels = children.map((child) => valueOf(child.tag, 'alt') || valueOf(child.tag, 'aria-label'));
+  let bare = inside;
+  for (const child of children) bare = bare.replace(child.tag, ' ');
+  bare = bare.replace(/<\/[^>]*>|<>/g, ' ');
+  if (/\{/.test(bare)) return null;
+  return [bare, ...labels].join(' ').replace(/&\w+;|&#\w+;|[×✕✖☰…•›‹»«+]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function insideSentence(text, index) {
+  const end = text.indexOf('</a>', index);
+  const isWord = (part) => /[\p{L}\p{N}]/u.test(part);
+  return isWord(text.slice(text.lastIndexOf('>', index) + 1, index)) || (end > 0 && isWord(text.slice(end + 4).split('<', 1)[0]));
+}
+
 function tagLeads(text) {
   const found = [];
   const add = (check, title, index) => found.push({ check, title, index });
@@ -185,6 +236,13 @@ function tagLeads(text) {
     if (/\s(onClick|onclick|@click|on:click|v-on:click)\s*=/.test(tag) && !(has(tag, 'role') && has(tag, 'tabindex'))) {
       add('ACC-03', 'Clickable element that a keyboard cannot reach', index);
     }
+  }
+  for (const { name, tag, index } of openingTags(text, 'button|Button|IconButton|a')) {
+    if (name === 'a' && !has(tag, 'href')) continue;
+    const label = nameOf(text, name, tag, index);
+    if (label === '') add('ACC-10', 'Button or link without a name', index);
+    // "Click <a>here</a> to see the list" is allowed, because the sentence explains the link (WCAG 2.4.4).
+    else if (label && EMPTY_NAME.test(label) && !(name === 'a' && insideSentence(text, index))) add('ACC-10', 'Button or link whose name says nothing', index);
   }
   for (const { tag, index } of openingTags(text, 'html')) {
     if (!has(tag, 'lang') && !hasSpread(tag)) add('ACC-06', 'Page language is not set', index);
@@ -234,6 +292,12 @@ function styleLeads(text) {
 
 // ---------------------------------------------------------------- Scan
 
+// An installed copy of this skill holds example code and must not count as part of the project.
+function isThisSkill(dir) {
+  const file = path.join(dir, 'SKILL.md');
+  return fs.existsSync(file) && /^name:\s*ph-legal-compliance\s*$/m.test(fs.readFileSync(file, 'utf8'));
+}
+
 function listFiles(root) {
   const files = [];
   const skipped = [];
@@ -241,7 +305,7 @@ function listFiles(root) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) walk(full);
+        if (!SKIP_DIRS.has(entry.name) && !isThisSkill(full)) walk(full);
       } else if (entry.isFile()) {
         const ext = entry.name.startsWith('.env') ? 'env' : path.extname(entry.name).slice(1).toLowerCase();
         if (!EXTENSIONS.has(ext) || LOCKFILES.test(entry.name)) continue;
@@ -348,7 +412,7 @@ export function scan(root) {
     const key = `${l.check}|${l.title}|${l.file}|${l.line}`;
     return !seen.has(key) && seen.add(key);
   });
-  const trackers = kept.some((l) => l.check === 'TRK-03' || l.title === 'Session recording tool');
+  const trackers = kept.some((l) => l.check === 'TRK-03' || l.check === 'TRK-09' || l.title === 'Session recording tool');
 
   const missing = Object.entries(PAGES)
     .filter(([key, page]) => !pages[key] && (!page.onlyIf || (page.onlyIf === 'trackers' ? trackers : features[page.onlyIf])))
@@ -359,7 +423,7 @@ export function scan(root) {
     filesRead: files.length,
     skipped,
     profile: Object.entries(FEATURES).map(([key, f]) => ({ feature: f.label, evidence: features[key] ?? null })),
-    present: Object.entries(pages).map(([check, where]) => ({ check, label: PAGES[check].label, where })),
+    present: Object.entries(pages).filter(([check]) => check !== 'MSG-05' || features.texts).map(([check, where]) => ({ check, label: PAGES[check].label, where })),
     missing,
     leads: kept.sort((a, b) => a.check.localeCompare(b.check) || a.title.localeCompare(b.title) || a.file.localeCompare(b.file) || a.line - b.line),
   };

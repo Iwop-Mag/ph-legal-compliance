@@ -30,6 +30,8 @@ A draft is not finished work. Keep the issue open until the developer has filled
 - [ ] The user's rights and how to use them, including deletion and withdrawing consent
 - [ ] Children: the minimum age, or how parents consent
 - [ ] Automated decisions, profiling and AI, if any
+- [ ] Camera, microphone, face scans and recordings, if any: what starts them, why, who receives them, when they are deleted
+- [ ] Text messages, if any: how to stop them
 - [ ] Where to complain: the National Privacy Commission in the Philippines, the local data protection authority in the EU
 - [ ] EU or UK representative, if one is required
 - [ ] Date of the last change, and how users are told about changes

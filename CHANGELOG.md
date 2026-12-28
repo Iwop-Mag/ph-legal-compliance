@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.1.0] - 2026-12-28
+
+Seven new checks, 81 in all. Each was added only after a law behind it was found.
+
+- `MSG-05` A reply of STOP really stops the texts
+- `ACC-10` Buttons and links say what they do
+- `TRK-09` Meta Pixel and other ad pixels send only what was agreed
+- `DAT-11` Face scans need a clear yes
+- `DAT-12` Camera and microphone wait for the user
+- `DAT-13` Calls, meetings and AI note-takers record only after everyone agreed
+- `SEC-07` Passwords and email addresses reach nobody else, by accident or on purpose
+
+Also new
+
+- `citations.md`: every check next to the exact words of its law, with chapter, section and source. Philippine law comes first, and gaps in it are named
+- Fixes and wording for the new checks, partly in Filipino
+- Five more cases, one of them from the Philippine Supreme Court
+- Scanner leads for the new checks
+- `tests/check-quotes.mjs`, which compares every quotation with its source
+- Corrected: the US rule on STOP replies, which changed on 25 November 2026
+- Fixed: the scanner read an installed copy of this skill as part of the project, and could report a cookie banner, an unsubscribe option or data deletion that the project did not have
+- The README says which version the before-and-after figure was measured on, and that a settlement is not proof
+- The text in `wording.md` and the script `consent-gate.js` may be used without the licence notice
+- The README says that an AI coding tool helped, and who reviewed the result
+- Six cases now link to a regulator or a news page that opens without a block
+- `tests/check-links.mjs` also checks the links in `citations.md`, and skips installed copies of the skill
+
 ## [1.0.1] - 2026-12-27
 
 Security fixes after the Socket and Snyk audits on skills.sh.
